@@ -1,10 +1,10 @@
-# Czytnik i edytor PDF dla Windows
+# PDF Reader
 
-Program do czytania, poprawiania i drukowania plików PDF w Windows 10 i 11 (64-bit), po polsku. Nie wymaga konta, internetu ani hasła administratora.
+Czytnik i edytor PDF dla Windows. Program do czytania, poprawiania i drukowania plików PDF w Windows 10 i 11 (64-bit), po polsku. Nie wymaga konta, internetu ani hasła administratora.
 
 ![Okno programu z włączoną edycją](robocze/grafika/podglad.png)
 
-**[Pobierz instalator](https://github.com/tabulek/czytnik-pdf/releases/latest)** (ok. 5 MB). Instalator nie ma podpisu cyfrowego, więc Windows może ostrzec przy uruchomieniu - co wtedy zrobić, opisuje [instrukcja](produkcja/opisy/instrukcja.md).
+**[Pobierz instalator](https://github.com/tabulek/PDF-Reader/releases/latest)** (ok. 5 MB). Instalator nie ma podpisu cyfrowego, więc Windows może ostrzec przy uruchomieniu - co wtedy zrobić, opisuje [instrukcja](produkcja/opisy/instrukcja.md).
 
 - karty, wyszukiwanie, spis treści, tryb nocny, czytanie na głos, drukowanie w skali 1:1
 - dopisywanie i poprawianie tekstu, zakreślanie, rysowanie, wstawianie obrazów i podpisu
