@@ -2,7 +2,7 @@
 
 ## Instalacja
 
-1. Uruchom `PDF_Reader_Setup_1.2.0.exe`. Hasło administratora nie jest potrzebne. Starszą wersję instalator zastąpi sam, nie trzeba jej odinstalowywać.
+1. Uruchom `PDF_Reader_Setup_1.2.1.exe`. Hasło administratora nie jest potrzebne. Starszą wersję instalator zastąpi sam, nie trzeba jej odinstalowywać.
 2. Wybierz język. Program zacznie działać w tym języku, a zmienić go możesz w każdej chwili.
 3. Instalator nie ma płatnego podpisu cyfrowego, więc Windows może pokazać niebieskie okno „System Windows ochronił ten komputer”. Wybierz **Więcej informacji**, potem **Uruchom mimo to**.
 4. Na końcu zostaw zaznaczone „Ustaw jako domyślny program”. Otworzą się Ustawienia Windows: wybierz tam PDF Reader dla plików `.pdf`. Windows nie pozwala programom zrobić tego samodzielnie.

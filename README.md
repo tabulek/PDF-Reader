@@ -27,9 +27,11 @@ Zmiana programu: popraw pliki w `robocze/aplikacja/`, a potem uruchom
 Nowy instalator trafi sam do `produkcja/aplikacja/`. Potrzebne: .NET Framework 4.8 (jest w Windows) i Inno Setup 6, a do testów Python z pakietem `pymupdf`.
 Numer wersji jest w `robocze/aplikacja/App.cs` i `robocze/instalator/instalator.iss`.
 
-## Użyte biblioteki
+## Licencja
 
-Strony rysuje i zapisuje [PDFium](https://pdfium.googlesource.com/pdfium/) (licencje BSD 3-Clause i Apache 2.0) w wersji binarnej z [pdfium-binaries](https://github.com/bblanchon/pdfium-binaries). Szczegóły: `robocze/biblioteki/LICENCJE.txt`.
+Kod programu jest na [licencji MIT](LICENSE): można go używać, zmieniać i rozpowszechniać, zachowując informację o autorze.
+
+Strony rysuje i zapisuje [PDFium](https://pdfium.googlesource.com/pdfium/) w wersji binarnej z [pdfium-binaries](https://github.com/bblanchon/pdfium-binaries). Biblioteka ta i jej składniki mają własne licencje, zebrane w [robocze/biblioteki/licencje](robocze/biblioteki/licencje).
 
 ## English
 
@@ -43,3 +45,5 @@ PDF Reader is a PDF viewer and editor for Windows 10 and 11 (64-bit), in English
 - fill in forms
 
 See the [manual](produkcja/opisy/manual_en.md). The source code and its comments are in Polish; `robocze/build.ps1` builds the app and the installer.
+
+Released under the [MIT License](LICENSE). PDFium and the libraries it contains have their own licenses, collected in [robocze/biblioteki/licencje](robocze/biblioteki/licencje).

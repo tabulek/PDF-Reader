@@ -2,7 +2,7 @@
 #define Nazwa "PDF Reader"
 ; nazwa do wersji 1.1.0; aktualizacja usuwa jej skroty i wpis
 #define StaraNazwa "Czytnik PDF"
-#define Wersja "1.2.0"
+#define Wersja "1.2.1"
 #define Exe "CzytnikPDF.exe"
 #define ProgId "CzytnikPDF.Dokument"
 
@@ -63,6 +63,8 @@ Source: "..\bin\{#Exe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\bin\{#Exe}.config"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\bin\pdfium.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\bin\LICENCJE.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\biblioteki\licencje\*"; DestDir: "{app}\licencje"; Flags: ignoreversion
 Source: "..\grafika\dokument_czerwony.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 ; Nowa nazwa pliku ikony wymusza odswiezenie - Windows pamieta stare ikony po sciezce.

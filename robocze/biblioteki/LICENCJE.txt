@@ -1,7 +1,16 @@
-Czytnik PDF korzysta z biblioteki PDFium (https://pdfium.googlesource.com/pdfium/),
-w wersji binarnej z projektu https://github.com/bblanchon/pdfium-binaries (pakiet 162.0.8230).
-PDFium jest udostepniany na licencjach BSD 3-Clause oraz Apache License 2.0
-(https://www.apache.org/licenses/LICENSE-2.0).
+PDF Reader jest na licencji MIT (plik LICENSE.txt).
+PDF Reader is released under the MIT License (see LICENSE.txt).
+
+Program korzysta z biblioteki PDFium (https://pdfium.googlesource.com/pdfium/) w wersji binarnej
+z projektu https://github.com/bblanchon/pdfium-binaries (wydanie 162.0.8230).
+Pelne licencje PDFium i bibliotek, ktore zawiera, sa w folderze "licencje".
+
+The app uses PDFium in the binary form published by pdfium-binaries (release 162.0.8230).
+The full licenses of PDFium and the libraries it contains are in the "licencje" folder.
+This software is based in part on the work of the Independent JPEG Group.
+Portions of this software are copyright The FreeType Project (https://freetype.org). All rights reserved.
+
+PDFium:
 
 Copyright 2014 The PDFium Authors
 

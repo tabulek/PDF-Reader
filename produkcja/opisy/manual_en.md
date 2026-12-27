@@ -2,7 +2,7 @@
 
 ## Installation
 
-1. Run `PDF_Reader_Setup_1.2.0.exe`. No administrator password is needed. An older version is replaced automatically.
+1. Run `PDF_Reader_Setup_1.2.1.exe`. No administrator password is needed. An older version is replaced automatically.
 2. Choose a language. The app starts in that language, and you can change it at any time.
 3. The installer has no paid digital signature, so Windows may show a blue “Windows protected your PC” screen. Choose **More info**, then **Run anyway**.
 4. At the end, leave “Set as the default app” ticked. Windows Settings will open: choose PDF Reader for `.pdf` files there. Windows does not let apps do this themselves.
