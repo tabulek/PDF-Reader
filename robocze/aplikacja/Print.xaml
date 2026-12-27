@@ -1,0 +1,52 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Drukuj" Width="460" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource Bar}" FontFamily="Segoe UI" FontSize="13"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+  <StackPanel Margin="22,18">
+    <TextBlock Text="Drukarka" Foreground="{DynamicResource Fg}" Margin="0,0,0,5"/>
+    <DockPanel>
+      <Button x:Name="props" DockPanel.Dock="Right" Content="Właściwości" Margin="8,0,0,0" Padding="12,0"/>
+      <ComboBox x:Name="printer" AutomationProperties.Name="Drukarka"/>
+    </DockPanel>
+
+    <TextBlock Text="Strony" Foreground="{DynamicResource Fg}" Margin="0,18,0,5"/>
+    <RadioButton x:Name="all" Content="Wszystkie" IsChecked="True" GroupName="p"/>
+    <RadioButton x:Name="cur" Content="Bieżąca" GroupName="p" Margin="0,7"/>
+    <DockPanel>
+      <RadioButton x:Name="range" Content="Zakres" GroupName="p" VerticalAlignment="Center"/>
+      <TextBox x:Name="rangeText" Height="30" Margin="10,0,0,0" Tag="np. 1-3, 5, 8" AutomationProperties.Name="Zakres stron"/>
+    </DockPanel>
+
+    <TextBlock Text="Rozmiar" Foreground="{DynamicResource Fg}" Margin="0,18,0,5"/>
+    <RadioButton x:Name="fit" Content="Dopasuj do kartki" IsChecked="True" GroupName="s"/>
+    <RadioButton x:Name="real" Content="Rzeczywisty rozmiar 1:1 (rysunki, szablony)" GroupName="s" Margin="0,7,0,0"/>
+
+    <Grid Margin="0,18,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+      <StackPanel>
+        <TextBlock Text="Liczba kopii" Foreground="{DynamicResource Fg}" Margin="0,0,0,5"/>
+        <TextBox x:Name="copies" Text="1" Height="32" AutomationProperties.Name="Liczba kopii"/>
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Text="Dwustronnie" Foreground="{DynamicResource Fg}" Margin="0,0,0,5"/>
+        <ComboBox x:Name="duplex" AutomationProperties.Name="Druk dwustronny"/>
+      </StackPanel>
+      <StackPanel Grid.Row="1" Margin="0,14,0,0">
+        <TextBlock Text="Kolor" Foreground="{DynamicResource Fg}" Margin="0,0,0,5"/>
+        <ComboBox x:Name="color" AutomationProperties.Name="Kolor"/>
+      </StackPanel>
+      <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,14,0,0">
+        <TextBlock Text="Jakość" Foreground="{DynamicResource Fg}" Margin="0,0,0,5"/>
+        <ComboBox x:Name="quality" AutomationProperties.Name="Jakość"/>
+      </StackPanel>
+    </Grid>
+
+    <TextBlock x:Name="err" Foreground="{DynamicResource Accent}" TextWrapping="Wrap" Margin="0,14,0,0" Visibility="Collapsed"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+      <Button x:Name="ok" Style="{StaticResource Primary}" Content="Drukuj" IsDefault="True" MinWidth="100"/>
+      <Button Content="Anuluj" IsCancel="True" MinWidth="100" Margin="8,0,0,0"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

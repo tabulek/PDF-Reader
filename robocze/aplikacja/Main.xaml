@@ -1,0 +1,192 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Czytnik PDF" Width="1180" Height="860" MinWidth="900" MinHeight="480"
+        Background="{DynamicResource CanvasBg}" FontFamily="Segoe UI" FontSize="13"
+        AllowDrop="True" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/>
+    </Grid.RowDefinitions>
+
+    <Border x:Name="toolbar" Background="{DynamicResource Bar}" Padding="6,5">
+      <DockPanel LastChildFill="False">
+        <ToggleButton x:Name="bSide" Style="{StaticResource Tool}" Content="&#xE8A0;" ToolTip="Panel boczny: strony i spis treści (F4)" AutomationProperties.Name="Panel boczny"/>
+        <Button x:Name="bOpen" Style="{StaticResource Tool}" Content="&#xE8E5;" ToolTip="Otwórz plik (Ctrl+O)" AutomationProperties.Name="Otwórz"/>
+        <Button x:Name="bPrint" Style="{StaticResource Tool}" Content="&#xE749;" ToolTip="Drukuj (Ctrl+P)" AutomationProperties.Name="Drukuj"/>
+        <ToggleButton x:Name="bEdit" Style="{StaticResource Tool}" Content="&#xE70F;" ToolTip="Edytuj dokument (Ctrl+E)" AutomationProperties.Name="Edytuj"/>
+        <Rectangle Width="1" Fill="{DynamicResource Line}" Margin="6,5"/>
+        <Button x:Name="bPrev" Style="{StaticResource Tool}" Content="&#xE70E;" ToolTip="Poprzednia strona" AutomationProperties.Name="Poprzednia strona"/>
+        <Button x:Name="bNext" Style="{StaticResource Tool}" Content="&#xE70D;" ToolTip="Następna strona" AutomationProperties.Name="Następna strona"/>
+        <TextBox x:Name="tPage" Width="48" Height="30" TextAlignment="Center" Margin="4,0" ToolTip="Numer strony (Ctrl+G)" AutomationProperties.Name="Numer strony"/>
+        <TextBlock x:Name="lPages" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="2,0,4,0" MinWidth="30"/>
+        <Rectangle Width="1" Fill="{DynamicResource Line}" Margin="6,5"/>
+        <Button x:Name="bOut" Style="{StaticResource Tool}" Content="&#xE71F;" ToolTip="Pomniejsz (Ctrl+−)" AutomationProperties.Name="Pomniejsz"/>
+        <Button x:Name="bZoom" Style="{StaticResource ToolText}" Content="100%" Width="62" ToolTip="Wybierz powiększenie" AutomationProperties.Name="Powiększenie"/>
+        <Button x:Name="bIn" Style="{StaticResource Tool}" Content="&#xE8A3;" ToolTip="Powiększ (Ctrl++)" AutomationProperties.Name="Powiększ"/>
+        <ToggleButton x:Name="bFitW" Style="{StaticResource Tool}" Content="&#xE8AB;" ToolTip="Dopasuj szerokość (Ctrl+1)" AutomationProperties.Name="Dopasuj szerokość"/>
+        <ToggleButton x:Name="bFitP" Style="{StaticResource Tool}" Content="&#xE9A6;" ToolTip="Cała strona (Ctrl+2)" AutomationProperties.Name="Cała strona"/>
+        <Button x:Name="bRot" Style="{StaticResource Tool}" Content="&#xE7AD;" ToolTip="Obróć w prawo (Ctrl+R)" AutomationProperties.Name="Obróć"/>
+
+        <Button x:Name="bMenu" DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="&#xE712;" ToolTip="Więcej" AutomationProperties.Name="Więcej"/>
+        <ToggleButton x:Name="bNight" DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="&#xE708;" ToolTip="Tryb nocny (Ctrl+D)" AutomationProperties.Name="Tryb nocny"/>
+        <ToggleButton x:Name="bRead" DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="&#xE767;" ToolTip="Czytaj na głos (F5)" AutomationProperties.Name="Czytaj na głos"/>
+        <Rectangle DockPanel.Dock="Right" Width="1" Fill="{DynamicResource Line}" Margin="6,5"/>
+        <Button x:Name="bFindNext" DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="&#xE70D;" FontSize="12" MinWidth="28" ToolTip="Następne (F3)" AutomationProperties.Name="Następne trafienie"/>
+        <Button x:Name="bFindPrev" DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="&#xE70E;" FontSize="12" MinWidth="28" ToolTip="Poprzednie (Shift+F3)" AutomationProperties.Name="Poprzednie trafienie"/>
+        <Grid x:Name="findBox" DockPanel.Dock="Right" Margin="4,0" Width="200">
+          <TextBox x:Name="tFind" Height="30" Tag="Szukaj w dokumencie" Padding="6,4,58,4" AutomationProperties.Name="Szukaj"/>
+          <TextBlock x:Name="lFind" Foreground="{DynamicResource Dim}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0" IsHitTestVisible="False"/>
+        </Grid>
+      </DockPanel>
+    </Border>
+
+    <Border x:Name="tabBar" Grid.Row="1" Background="{DynamicResource Bar}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="6,0,6,4">
+      <ListBox x:Name="tabs" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+        <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="Padding" Value="10,3,3,3"/><Setter Property="Margin" Value="0,0,4,0"/>
+            <Setter Property="ToolTip" Value="{Binding FilePath}"/>
+          </Style>
+        </ListBox.ItemContainerStyle>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="&#xE711;" FontSize="9" MinWidth="22" Height="22" Padding="0" Margin="6,0,0,0" Focusable="False" ToolTip="Zamknij (Ctrl+W)" AutomationProperties.Name="Zamknij kartę"/>
+              <TextBlock Text="{Binding Title}" MaxWidth="220" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+
+    <Border x:Name="editBar" Grid.Row="2" Background="{DynamicResource Bar}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="6,4" Visibility="Collapsed">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+          <Button x:Name="ePages" Style="{StaticResource ToolText}" Content="Strony…" Padding="10,0" ToolTip="Usuń, obróć, przenieś lub dodaj strony"/>
+          <Button x:Name="eUndo" Style="{StaticResource Tool}" Content="&#xE7A7;" ToolTip="Cofnij (Ctrl+Z)" AutomationProperties.Name="Cofnij"/>
+          <Button x:Name="eRedo" Style="{StaticResource Tool}" Content="&#xE7A6;" ToolTip="Ponów (Ctrl+Y)" AutomationProperties.Name="Ponów"/>
+          <Button x:Name="eSave" Style="{StaticResource Primary}" Content="Zapisz" Padding="14,5" Margin="6,0,4,0" ToolTip="Zapisz zmiany w pliku (Ctrl+S)"/>
+        </StackPanel>
+        <!-- przy waskim oknie narzedzia przechodza do drugiego rzedu -->
+        <WrapPanel>
+          <ToggleButton x:Name="eSelect" Style="{StaticResource Tool}" ToolTip="Wskaż: kliknij element, żeby go przenieść, zmienić lub usunąć" AutomationProperties.Name="Wskaż">
+            <Path Data="M3.5,1.5 L3.5,13 L6.6,10.2 L8.6,14.5 L10.5,13.6 L8.5,9.4 L12.6,9.2 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="16" Height="16"/>
+          </ToggleButton>
+          <ToggleButton x:Name="eText" Style="{StaticResource Tool}" Content="&#xE8D2;" ToolTip="Tekst: kliknij puste miejsce, żeby pisać, albo istniejący tekst, żeby go poprawić" AutomationProperties.Name="Tekst"/>
+          <Rectangle Width="1" Fill="{DynamicResource Line}" Margin="6,5"/>
+          <ToggleButton x:Name="eHighlight" Style="{StaticResource Tool}" Content="&#xE7E6;" ToolTip="Zakreśl: zaznacz tekst" AutomationProperties.Name="Zakreśl"/>
+          <ToggleButton x:Name="eUnderline" Style="{StaticResource Tool}" Content="&#xE8DC;" ToolTip="Podkreśl: zaznacz tekst" AutomationProperties.Name="Podkreśl"/>
+          <ToggleButton x:Name="eStrike" Style="{StaticResource Tool}" Content="&#xEDE0;" ToolTip="Przekreśl: zaznacz tekst" AutomationProperties.Name="Przekreśl"/>
+          <Rectangle Width="1" Fill="{DynamicResource Line}" Margin="6,5"/>
+          <ToggleButton x:Name="ePen" Style="{StaticResource Tool}" Content="&#xED63;" ToolTip="Rysuj odręcznie: także podpis" AutomationProperties.Name="Rysuj odręcznie"/>
+          <ToggleButton x:Name="eRect" Style="{StaticResource Tool}" ToolTip="Ramka: Shift rysuje kwadrat" AutomationProperties.Name="Ramka">
+            <Path Data="M1.5,3 L14.5,3 L14.5,13 L1.5,13 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="16" Height="16"/>
+          </ToggleButton>
+          <ToggleButton x:Name="eLine" Style="{StaticResource Tool}" ToolTip="Linia: Shift trzyma kąt 45°" AutomationProperties.Name="Linia">
+            <Path Data="M2,14 L14,2" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="16" Height="16"/>
+          </ToggleButton>
+          <ToggleButton x:Name="eArrow" Style="{StaticResource Tool}" ToolTip="Strzałka: Shift trzyma kąt 45°" AutomationProperties.Name="Strzałka">
+            <Path Data="M2,14 L14,2 M7.5,2 L14,2 L14,8.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="16" Height="16"/>
+          </ToggleButton>
+          <ToggleButton x:Name="eCover" Style="{StaticResource Tool}" ToolTip="Zakryj białym prostokątem (treść pod nim zostaje w pliku)" AutomationProperties.Name="Zakryj">
+            <Path Data="M1,3.5 L15,3.5 M1,12.5 L15,12.5 M4,6 L12,6 L12,10 L4,10 Z M1,8 L2,8 M14,8 L15,8" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}" StrokeThickness="1.4" Width="16" Height="16"/>
+          </ToggleButton>
+          <Button x:Name="eImage" Style="{StaticResource Tool}" Content="&#xE8B9;" ToolTip="Wstaw obraz (Ctrl+V wkleja ze schowka)" AutomationProperties.Name="Wstaw obraz"/>
+          <Rectangle Width="1" Fill="{DynamicResource Line}" Margin="6,5"/>
+          <Button x:Name="eColor" Style="{StaticResource Tool}" ToolTip="Kolor" AutomationProperties.Name="Kolor">
+            <Border Width="18" Height="18" CornerRadius="9" BorderThickness="1" BorderBrush="{DynamicResource Dim}"><Ellipse x:Name="eSwatch" Margin="1"/></Border>
+          </Button>
+          <ComboBox x:Name="eWidth" Width="76" Margin="4,0,0,0" ToolTip="Grubość linii" AutomationProperties.Name="Grubość linii"/>
+          <ComboBox x:Name="eFont" Width="150" Margin="4,0,0,0" ToolTip="Czcionka" AutomationProperties.Name="Czcionka"/>
+          <ComboBox x:Name="eSize" Width="66" Margin="4,0,0,0" ToolTip="Rozmiar tekstu" AutomationProperties.Name="Rozmiar tekstu"/>
+          <ToggleButton x:Name="eBold" Style="{StaticResource Tool}" Content="&#xE8DD;" Margin="4,0,0,0" ToolTip="Pogrubienie" AutomationProperties.Name="Pogrubienie"/>
+          <Button x:Name="eDelete" Style="{StaticResource Tool}" Content="&#xE74D;" Margin="4,0,0,0" ToolTip="Usuń zaznaczony element (Delete)" AutomationProperties.Name="Usuń element"/>
+        </WrapPanel>
+      </DockPanel>
+    </Border>
+
+    <Border x:Name="readBar" Grid.Row="3" Background="{DynamicResource Bar}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="10,6" Visibility="Collapsed">
+      <DockPanel LastChildFill="False">
+        <Button x:Name="rPause" Style="{StaticResource Tool}" Content="&#xE769;" ToolTip="Wstrzymaj lub wznów (F5)" AutomationProperties.Name="Wstrzymaj lub wznów"/>
+        <Button x:Name="rStop" Style="{StaticResource Tool}" Content="&#xE71A;" ToolTip="Zakończ czytanie (Esc)" AutomationProperties.Name="Zakończ czytanie"/>
+        <TextBlock Text="Głos" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="14,0,8,0"/>
+        <ComboBox x:Name="rVoice" Width="230" AutomationProperties.Name="Głos"/>
+        <TextBlock Text="Tempo" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="16,0,2,0"/>
+        <Button x:Name="rSlow" Style="{StaticResource ToolText}" Content="−" FontSize="16" ToolTip="Wolniej" AutomationProperties.Name="Wolniej"/>
+        <TextBlock x:Name="rRate" Text="0" Width="24" TextAlignment="Center" Foreground="{DynamicResource Fg}" VerticalAlignment="Center"/>
+        <Button x:Name="rFast" Style="{StaticResource ToolText}" Content="+" FontSize="16" ToolTip="Szybciej" AutomationProperties.Name="Szybciej"/>
+        <TextBlock x:Name="rInfo" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Row="4">
+      <Grid.ColumnDefinitions><ColumnDefinition x:Name="sideCol" Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Border x:Name="side" Width="230" Background="{DynamicResource Bar}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,8,8,6">
+            <ToggleButton x:Name="sThumbs" Style="{StaticResource Tool}" FontFamily="Segoe UI" FontSize="13" Height="30" Padding="10,0" Content="Strony"/>
+            <ToggleButton x:Name="sOutline" Style="{StaticResource Tool}" FontFamily="Segoe UI" FontSize="13" Height="30" Padding="10,0" Content="Spis treści"/>
+          </StackPanel>
+          <Grid>
+            <ListBox x:Name="thumbs" SelectionMode="Extended" AllowDrop="True" Background="Transparent" BorderThickness="0" Padding="8,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.CacheLength="0">
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="Padding" Value="8"/><Setter Property="Margin" Value="0,0,0,4"/></Style>
+              </ListBox.ItemContainerStyle>
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid Background="Transparent">
+                  <Rectangle Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource Accent}" VerticalAlignment="Top" Margin="0,-9,0,0" Visibility="{Binding MarkTop}"/>
+                  <Rectangle Height="3" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource Accent}" VerticalAlignment="Bottom" Margin="0,0,0,-9" Visibility="{Binding MarkBottom}"/>
+                  <StackPanel HorizontalAlignment="Center">
+                    <Border Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Width="{Binding W}" Height="{Binding H}">
+                      <Image Source="{Binding Image}" Stretch="Fill"/>
+                    </Border>
+                    <TextBlock Text="{Binding Number}" HorizontalAlignment="Center" Margin="0,5,0,0" FontSize="12"/>
+                  </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TreeView x:Name="outline" Background="Transparent" BorderThickness="0" Padding="4,0" Visibility="Collapsed" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="False">
+              <TreeView.ItemTemplate>
+                <HierarchicalDataTemplate ItemsSource="{Binding Children}"><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/></HierarchicalDataTemplate>
+              </TreeView.ItemTemplate>
+            </TreeView>
+            <TextBlock x:Name="noOutline" Text="Ten dokument nie ma spisu treści." Foreground="{DynamicResource Dim}" TextWrapping="Wrap" Margin="16,8" Visibility="Collapsed"/>
+          </Grid>
+        </DockPanel>
+      </Border>
+      <ContentControl x:Name="host" Grid.Column="1" Focusable="False"/>
+
+      <Grid x:Name="start" Grid.ColumnSpan="2" Background="{DynamicResource CanvasBg}">
+        <StackPanel Width="520" VerticalAlignment="Center" Margin="0,20">
+          <TextBlock Text="Otwórz dokument PDF" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Fg}"/>
+          <TextBlock Text="Wybierz plik albo przeciągnij go na to okno." FontSize="14" Foreground="{DynamicResource Dim}" Margin="0,6,0,18"/>
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="sOpen" Style="{StaticResource Primary}" Content="Wybierz plik" FontSize="14" Padding="22,9"/>
+            <Button x:Name="sDefault" Content="Ustaw jako domyślny czytnik" FontSize="14" Padding="18,9" Margin="10,0,0,0"/>
+          </StackPanel>
+          <TextBlock x:Name="recentHead" Text="Ostatnio otwierane" FontWeight="SemiBold" Foreground="{DynamicResource Fg}" Margin="0,30,0,6"/>
+          <ListBox x:Name="recent" Background="Transparent" BorderThickness="0" Padding="0" Margin="-10,0" MaxHeight="330" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemContainerStyle>
+              <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="Padding" Value="10,7"/><Setter Property="Cursor" Value="Hand"/></Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Folder}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Dim}" FontSize="12"/>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </Grid>
+
+      <Border x:Name="toast" Grid.ColumnSpan="2" Background="{DynamicResource ToastBg}" CornerRadius="6" Padding="16,9" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="20,0,20,26" Visibility="Collapsed" IsHitTestVisible="False">
+        <TextBlock x:Name="toastText" Foreground="White" TextWrapping="Wrap"/>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

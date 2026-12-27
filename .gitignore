@@ -1,0 +1,4 @@
+# tworzone przez robocze/build.ps1; instalator jest w Releases
+robocze/bin/
+produkcja/aplikacja/*.exe
+__pycache__/
