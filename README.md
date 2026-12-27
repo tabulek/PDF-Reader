@@ -1,6 +1,8 @@
 # PDF Reader
 
-Czytnik i edytor PDF dla Windows. Program do czytania, poprawiania i drukowania plików PDF w Windows 10 i 11 (64-bit), po polsku. Nie wymaga konta, internetu ani hasła administratora.
+[English below](#english)
+
+Czytnik i edytor PDF dla Windows. Program do czytania, poprawiania i drukowania plików PDF w Windows 10 i 11 (64-bit), po polsku i angielsku. Nie wymaga konta, internetu ani hasła administratora.
 
 ![Okno programu z włączoną edycją](robocze/grafika/podglad.png)
 
@@ -28,3 +30,16 @@ Numer wersji jest w `robocze/aplikacja/App.cs` i `robocze/instalator/instalator.
 ## Użyte biblioteki
 
 Strony rysuje i zapisuje [PDFium](https://pdfium.googlesource.com/pdfium/) (licencje BSD 3-Clause i Apache 2.0) w wersji binarnej z [pdfium-binaries](https://github.com/bblanchon/pdfium-binaries). Szczegóły: `robocze/biblioteki/LICENCJE.txt`.
+
+## English
+
+PDF Reader is a PDF viewer and editor for Windows 10 and 11 (64-bit), in English and Polish. No account, internet connection or administrator password is needed.
+
+**[Download the installer](https://github.com/tabulek/PDF-Reader/releases/latest)** and choose English on the first screen. You can switch the language at any time in the “⋯” menu.
+
+- tabs, search, table of contents, night mode, read aloud, 1:1 scale printing
+- add and correct text, highlight, draw, insert images and signatures
+- reorder, rotate, delete and merge pages
+- fill in forms
+
+See the [manual](produkcja/opisy/manual_en.md). The source code and its comments are in Polish; `robocze/build.ps1` builds the app and the installer.

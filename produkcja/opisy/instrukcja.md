@@ -1,17 +1,22 @@
-# Czytnik PDF - instrukcja
+# PDF Reader - instrukcja
 
 ## Instalacja
 
-1. Uruchom `CzytnikPDF_Instalator_1.1.0.exe`. Hasło administratora nie jest potrzebne. Starszą wersję instalator zastąpi sam, nie trzeba jej odinstalowywać.
-2. Instalator nie ma płatnego podpisu cyfrowego, więc Windows może pokazać niebieskie okno „System Windows ochronił ten komputer”. Wybierz **Więcej informacji**, potem **Uruchom mimo to**.
-3. Na końcu zostaw zaznaczone „Ustaw jako domyślny program”. Otworzą się Ustawienia Windows: wybierz tam Czytnik PDF dla plików `.pdf`. Windows nie pozwala programom zrobić tego samodzielnie.
+1. Uruchom `PDF_Reader_Setup_1.2.0.exe`. Hasło administratora nie jest potrzebne. Starszą wersję instalator zastąpi sam, nie trzeba jej odinstalowywać.
+2. Wybierz język. Program zacznie działać w tym języku, a zmienić go możesz w każdej chwili.
+3. Instalator nie ma płatnego podpisu cyfrowego, więc Windows może pokazać niebieskie okno „System Windows ochronił ten komputer”. Wybierz **Więcej informacji**, potem **Uruchom mimo to**.
+4. Na końcu zostaw zaznaczone „Ustaw jako domyślny program”. Otworzą się Ustawienia Windows: wybierz tam PDF Reader dla plików `.pdf`. Windows nie pozwala programom zrobić tego samodzielnie.
 
 Wymagania: Windows 10 (1809 lub nowszy) albo Windows 11, 64-bitowy.
+
+## Język
+
+Menu „⋯” w prawym górnym rogu > **Język: polski** albo **Language: English**. Zmiana działa od razu. Polecenia w menu prawego przycisku myszy w Windows mają język wybrany przy instalacji.
 
 ## Integracja z Windows
 
 - dwuklik w plik PDF (po ustawieniu jako domyślny) i „Otwórz za pomocą”
-- prawy przycisk myszy na pliku: „Otwórz w Czytniku PDF” i „Czytaj na głos”. W Windows 11 są pod „Pokaż więcej opcji”.
+- prawy przycisk myszy na pliku: „Otwórz w PDF Reader” i „Czytaj na głos”. W Windows 11 są pod „Pokaż więcej opcji”.
 - przeciąganie plików na okno; kolejne pliki otwierają się w kartach tego samego okna
 
 ## Edycja
@@ -70,4 +75,4 @@ W oknie drukowania wybierz **Rzeczywisty rozmiar 1:1**. We „Właściwościach�
 
 ## Odinstalowanie
 
-Ustawienia > Aplikacje > Zainstalowane aplikacje > Czytnik PDF > Odinstaluj.
+Ustawienia > Aplikacje > Zainstalowane aplikacje > PDF Reader > Odinstaluj.

@@ -101,9 +101,9 @@ namespace CzytnikPDF
             TextBlock err = (TextBlock)w.FindName("err");
             Button ok = (Button)w.FindName("ok"), props = (Button)w.FindName("props");
 
-            foreach (string s in new[] { "Nie", "Długa krawędź", "Krótka krawędź" }) duplex.Items.Add(s);
-            foreach (string s in new[] { "Kolorowo", "Odcienie szarości" }) color.Items.Add(s);
-            foreach (string s in new[] { "Normalna (300 dpi)", "Wysoka (600 dpi)" }) quality.Items.Add(s);
+            foreach (string s in new[] { L.T("Nie"), L.T("Długa krawędź"), L.T("Krótka krawędź") }) duplex.Items.Add(s);
+            foreach (string s in new[] { L.T("Kolorowo"), L.T("Odcienie szarości") }) color.Items.Add(s);
+            foreach (string s in new[] { L.T("Normalna (300 dpi)"), L.T("Wysoka (600 dpi)") }) quality.Items.Add(s);
             color.SelectedIndex = 0; quality.SelectedIndex = 0; duplex.SelectedIndex = 0;
 
             PrinterSettings ps = new PrinterSettings();
@@ -127,7 +127,7 @@ namespace CzytnikPDF
             if (printer.Items.Count == 0)
             {
                 ok.IsEnabled = props.IsEnabled = false;
-                err.Text = "Nie znaleziono żadnej drukarki."; err.Visibility = Visibility.Visible;
+                err.Text = L.T("Nie znaleziono żadnej drukarki."); err.Visibility = Visibility.Visible;
             }
             rangeText.GotKeyboardFocus += delegate { range.IsChecked = true; };
             props.Click += delegate
@@ -148,10 +148,10 @@ namespace CzytnikPDF
                 else if (range.IsChecked == true)
                 {
                     pages = ParseRange(rangeText.Text, doc.PageCount);
-                    if (pages == null) problem = "Podaj strony od 1 do " + doc.PageCount + ", na przykład 1-3, 5.";
+                    if (pages == null) problem = L.F("Podaj strony od 1 do {0}, na przykład 1-3, 5.", doc.PageCount);
                 }
                 else for (int i = 0; i < doc.PageCount; i++) pages.Add(i);
-                if (!int.TryParse(copies.Text, out n) || n < 1 || n > 999) problem = "Liczba kopii musi być od 1 do 999.";
+                if (!int.TryParse(copies.Text, out n) || n < 1 || n > 999) problem = L.T("Liczba kopii musi być od 1 do 999.");
                 if (problem != null) { err.Text = problem; err.Visibility = Visibility.Visible; return; }
 
                 ps.Copies = (short)n;

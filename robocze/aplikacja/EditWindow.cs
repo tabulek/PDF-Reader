@@ -102,10 +102,10 @@ namespace CzytnikPDF
             ApplyTool();
             SyncEdit();
             if (!changed) return;
-            if (v == Tool.Text) Toast("Kliknij puste miejsce, żeby pisać, albo istniejący tekst, żeby go poprawić.");
-            else if (v == Tool.Select) Toast("Kliknij element, żeby go przenieść lub usunąć. Dwuklik poprawia tekst.");
-            else if (v == Tool.Highlight || v == Tool.Underline || v == Tool.Strike) Toast("Przeciągnij po tekście.");
-            else if (v == Tool.Cover) Toast("Prostokąt tylko zakrywa treść. Żeby usunąć ją z pliku, wskaż ją i naciśnij Delete.");
+            if (v == Tool.Text) Toast(L.T("Kliknij puste miejsce, żeby pisać, albo istniejący tekst, żeby go poprawić."));
+            else if (v == Tool.Select) Toast(L.T("Kliknij element, żeby go przenieść lub usunąć. Dwuklik poprawia tekst."));
+            else if (v == Tool.Highlight || v == Tool.Underline || v == Tool.Strike) Toast(L.T("Przeciągnij po tekście."));
+            else if (v == Tool.Cover) Toast(L.T("Prostokąt tylko zakrywa treść. Żeby usunąć ją z pliku, wskaż ją i naciśnij Delete."));
         }
 
         void ApplyTool()
@@ -172,7 +172,7 @@ namespace CzytnikPDF
                 Color c = C(Colors_[i]);
                 StackPanel p = new StackPanel { Orientation = Orientation.Horizontal };
                 p.Children.Add(new Ellipse { Width = 16, Height = 16, Fill = new SolidColorBrush(c), Stroke = Brushes.Gray, StrokeThickness = 1, Margin = new Thickness(0, 0, 10, 0) });
-                p.Children.Add(new TextBlock { Text = ColorNames[i], VerticalAlignment = VerticalAlignment.Center });
+                p.Children.Add(new TextBlock { Text = L.T(ColorNames[i]), VerticalAlignment = VerticalAlignment.Center });
                 MenuItem it = new MenuItem { Header = p };
                 it.Click += delegate { PickColor(c); };
                 m.Items.Add(it);
@@ -224,14 +224,14 @@ namespace CzytnikPDF
         {
             string no = null;
             PdfDoc d = t.Doc;
-            if (t.Printing > 0) no = "Poczekaj, aż skończy się przygotowywanie wydruku.";
-            else if (d.TooBigToEdit) no = "Tego pliku nie można edytować, bo ma ponad 300 MB.";
+            if (t.Printing > 0) no = L.T("Poczekaj, aż skończy się przygotowywanie wydruku.");
+            else if (d.TooBigToEdit) no = L.T("Tego pliku nie można edytować, bo ma ponad 300 MB.");
             else if (need == Need.Modify ? !d.CanModify : need == Need.Annotate ? !d.CanAnnotate : need == Need.Fill ? !d.CanFill : !d.CanAssemble)
-                no = "Autor tego dokumentu zablokował takie zmiany.";
+                no = L.T("Autor tego dokumentu zablokował takie zmiany.");
             if (no != null) { Toast(no); return false; }
             if (d.Signatures > 0 && !t.SignatureOk)
             {
-                if (MessageBox.Show(W, "Ten dokument jest podpisany cyfrowo. Zapisanie zmian unieważni podpis.\n\nCzy mimo to chcesz go zmienić?", App.Name,
+                if (MessageBox.Show(W, L.T("Ten dokument jest podpisany cyfrowo. Zapisanie zmian unieważni podpis.\n\nCzy mimo to chcesz go zmienić?"), App.Name,
                     MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return false;
                 t.SignatureOk = true;
             }
@@ -343,7 +343,7 @@ namespace CzytnikPDF
                 t.Untouched = true; // dokument jest teraz wierna kopia zapamietanych bajtow
                 Refresh(t, s.Page);
                 if (s.Page >= 0 && s.Page != t.Canvas.CurrentPage) t.Canvas.GoToPage(s.Page, -1);
-                Toast((undo ? "Cofnięto " : "Ponowiono ") + s.What + ".");
+                Toast(undo ? L.F("Cofnięto {0}.", L.T(s.What)) : L.F("Ponowiono {0}.", L.T(s.What)));
             }
             finally { t.Gate.Release(); t.Waiting--; }
         }
@@ -357,14 +357,14 @@ namespace CzytnikPDF
             DocTab t = Cur;
             if (t == null) return;
             await CommitInline();
-            SaveFileDialog d = new SaveFileDialog { Filter = "Dokument PDF (*.pdf)|*.pdf", FileName = Path.GetFileNameWithoutExtension(t.FilePath) + " (kopia).pdf" };
+            SaveFileDialog d = new SaveFileDialog { Filter = L.T("Dokument PDF (*.pdf)|*.pdf"), FileName = Path.GetFileNameWithoutExtension(t.FilePath) + L.T(" (kopia)") + ".pdf" };
             if (d.ShowDialog(W) != true) return;
             if (string.Equals(d.FileName, t.FilePath, StringComparison.OrdinalIgnoreCase)) { await Save(t, t.FilePath); return; }
-            if (FindTab(d.FileName) != null) { Toast("Ten plik jest otwarty w innej karcie. Wybierz inną nazwę."); return; }
+            if (FindTab(d.FileName) != null) { Toast(L.T("Ten plik jest otwarty w innej karcie. Wybierz inną nazwę.")); return; }
             if (t.Dirty) { await Save(t, d.FileName); return; }
             // Bez zmian wystarczy wierna kopia pliku.
-            try { File.Copy(t.FilePath, d.FileName, true); Toast("Zapisano: " + Path.GetFileName(d.FileName)); }
-            catch (Exception ex) { MessageBox.Show(W, "Nie udało się zapisać kopii.\n" + ex.Message, App.Name, MessageBoxButton.OK, MessageBoxImage.Warning); }
+            try { File.Copy(t.FilePath, d.FileName, true); Toast(L.T("Zapisano: ") + Path.GetFileName(d.FileName)); }
+            catch (Exception ex) { MessageBox.Show(W, L.T("Nie udało się zapisać kopii.\n") + ex.Message, App.Name, MessageBoxButton.OK, MessageBoxImage.Warning); }
         }
 
         async Task<bool> Save(DocTab t, string path)
@@ -372,7 +372,7 @@ namespace CzytnikPDF
             await CommitInline();
             if (inline != null) return false;
             bool same = string.Equals(path, t.FilePath, StringComparison.OrdinalIgnoreCase);
-            if (same && !t.Dirty && !t.Busy) { Toast("Nie ma nowych zmian do zapisania."); return true; }
+            if (same && !t.Dirty && !t.Busy) { Toast(L.T("Nie ma nowych zmian do zapisania.")); return true; }
             t.Waiting++;
             await t.Gate.WaitAsync();
             try
@@ -382,7 +382,7 @@ namespace CzytnikPDF
                 try { if (File.Exists(path)) disk = File.GetLastWriteTimeUtc(path); } catch (Exception) { }
                 if (same && (t.DiskChanged || (disk != DateTime.MinValue && disk != t.Written)))
                 {
-                    if (MessageBox.Show(W, "Ten plik został w międzyczasie zmieniony przez inny program. Zapisanie zastąpi tamte zmiany Twoimi.\n\nZapisać mimo to?", App.Name,
+                    if (MessageBox.Show(W, L.T("Ten plik został w międzyczasie zmieniony przez inny program. Zapisanie zastąpi tamte zmiany Twoimi.\n\nZapisać mimo to?"), App.Name,
                         MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return false;
                 }
                 int id = t.StateId;
@@ -390,7 +390,7 @@ namespace CzytnikPDF
                 await Task.Run(delegate { try { t.Doc.SaveTo(path); } catch (Exception ex) { error = ex.Message; } });
                 if (error != null)
                 {
-                    MessageBox.Show(W, "Nie udało się zapisać pliku:\n" + path + "\n\n" + error + "\n\nTwoje zmiany są nadal w oknie. Możesz użyć „Zapisz jako” i wybrać inne miejsce.", App.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(W, L.F("Nie udało się zapisać pliku:\n{0}\n\n{1}\n\nTwoje zmiany są nadal w oknie. Możesz użyć „Zapisz jako” i wybrać inne miejsce.", path, error), App.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
                     return false;
                 }
                 try { t.Written = File.GetLastWriteTimeUtc(path); } catch (Exception) { }
@@ -401,7 +401,7 @@ namespace CzytnikPDF
                 if (Cur == t) SyncEdit();
                 Remember(t);
                 Settings.Save();
-                Toast("Zapisano: " + Path.GetFileName(path));
+                Toast(L.T("Zapisano: ") + Path.GetFileName(path));
                 return true;
             }
             finally { t.Gate.Release(); t.Waiting--; }
@@ -416,7 +416,7 @@ namespace CzytnikPDF
             if (t.Busy) { await t.Gate.WaitAsync(); t.Gate.Release(); }
             if (!t.Dirty) return true;
             tabList.SelectedItem = t;
-            MessageBoxResult r = AskSave != null ? AskSave(t) : MessageBox.Show(W, "Zapisać zmiany w pliku „" + Path.GetFileName(t.FilePath) + "”?", App.Name, MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+            MessageBoxResult r = AskSave != null ? AskSave(t) : MessageBox.Show(W, L.F("Zapisać zmiany w pliku „{0}”?", Path.GetFileName(t.FilePath)), App.Name, MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
             if (r == MessageBoxResult.Cancel || r == MessageBoxResult.None) return false;
             return r == MessageBoxResult.No || await Save(t, t.FilePath);
         }
@@ -546,17 +546,17 @@ namespace CzytnikPDF
             if (t.Canvas.HasSelection)
             {
                 m.Items.Add(new Separator());
-                m.Items.Add(Item("Zakreśl", "", true, delegate { MarkSelection(t, Tool.Highlight); }));
-                m.Items.Add(Item("Podkreśl", "", true, delegate { MarkSelection(t, Tool.Underline); }));
-                m.Items.Add(Item("Przekreśl", "", true, delegate { MarkSelection(t, Tool.Strike); }));
+                m.Items.Add(Item(L.T("Zakreśl"), "", true, delegate { MarkSelection(t, Tool.Highlight); }));
+                m.Items.Add(Item(L.T("Podkreśl"), "", true, delegate { MarkSelection(t, Tool.Underline); }));
+                m.Items.Add(Item(L.T("Przekreśl"), "", true, delegate { MarkSelection(t, Tool.Strike); }));
             }
             else if (o != null)
             {
                 m.Items.Add(new Separator());
-                if (o.IsText) m.Items.Add(Item("Popraw tekst", "", true, delegate { EditText(t, o); }));
-                m.Items.Add(Item("Usuń " + o.Kind, "Delete", true, delegate { Action a = DeleteKey(); if (a != null) a(); }));
+                if (o.IsText) m.Items.Add(Item(L.T("Popraw tekst"), "", true, delegate { EditText(t, o); }));
+                m.Items.Add(Item(L.F("Usuń {0}", L.T(o.Kind)), "Delete", true, delegate { Action a = DeleteKey(); if (a != null) a(); }));
             }
-            else if (tool == Tool.Read) { m.Items.Add(new Separator()); m.Items.Add(Item("Edytuj dokument", "Ctrl+E", true, ToggleEdit)); }
+            else if (tool == Tool.Read) { m.Items.Add(new Separator()); m.Items.Add(Item(L.T("Edytuj dokument"), "Ctrl+E", true, ToggleEdit)); }
         }
 
         // ---------- obrazy i schowek ----------
@@ -566,7 +566,7 @@ namespace CzytnikPDF
             DocTab t = Cur;
             if (t == null || !Allowed(t, Need.Modify)) return;
             await CommitInline();
-            OpenFileDialog d = new OpenFileDialog { Filter = "Obrazy|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff|Wszystkie pliki (*.*)|*.*" };
+            OpenFileDialog d = new OpenFileDialog { Filter = L.T("Obrazy|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff|Wszystkie pliki (*.*)|*.*") };
             if (d.ShowDialog(W) != true) return;
             await InsertImage(t, delegate { return ImageData.FromFile(d.FileName); });
         }
@@ -575,7 +575,7 @@ namespace CzytnikPDF
         {
             ImageData img = null;
             try { img = await Task.Run(load); }
-            catch (Exception) { Toast("Nie udało się odczytać tego obrazu."); return; }
+            catch (Exception) { Toast(L.T("Nie udało się odczytać tego obrazu.")); return; }
             if (t.Closed) return;
             int page, rot = t.Canvas.Rotation;
             Point c = t.Canvas.Center(out page);
@@ -602,9 +602,9 @@ namespace CzytnikPDF
                 if (Clipboard.ContainsImage()) { BitmapSource b = Clipboard.GetImage(); if (b != null) img = ImageData.FromBitmap(b, false); }
                 else if (Clipboard.ContainsText()) text = Clipboard.GetText();
             }
-            catch (Exception) { Toast("Schowek jest zajęty przez inny program. Spróbuj ponownie."); return; }
+            catch (Exception) { Toast(L.T("Schowek jest zajęty przez inny program. Spróbuj ponownie.")); return; }
             if (img != null) { await InsertImage(t, delegate { return img; }); return; }
-            if (string.IsNullOrWhiteSpace(text)) { Toast("W schowku nie ma obrazu ani tekstu."); return; }
+            if (string.IsNullOrWhiteSpace(text)) { Toast(L.T("W schowku nie ma obrazu ani tekstu.")); return; }
             await CommitInline();
             int page;
             Point c = t.Canvas.Center(out page);
@@ -625,7 +625,7 @@ namespace CzytnikPDF
 
         static string PagesName(List<int> l)
         {
-            if (l.Count == 1) return "strona " + (l[0] + 1);
+            if (l.Count == 1) return L.T("strona ") + (l[0] + 1);
             List<string> s = new List<string>();
             for (int i = 0; i < l.Count; i++)
             {
@@ -634,7 +634,7 @@ namespace CzytnikPDF
                 s.Add(a == i ? (l[a] + 1).ToString() : (l[a] + 1) + "–" + (l[i] + 1));
             }
             string r = string.Join(", ", s);
-            return "strony " + (r.Length > 24 ? "(" + l.Count + ")" : r);
+            return L.T("strony ") + (r.Length > 24 ? "(" + l.Count + ")" : r);
         }
 
         ContextMenu PagesMenu()
@@ -655,16 +655,16 @@ namespace CzytnikPDF
             MenuItem head = Item(char.ToUpper(name[0]) + name.Substring(1), "", false, delegate { });
             m.Items.Add(head);
             m.Items.Add(new Separator());
-            m.Items.Add(Item("Obróć w prawo", "", true, delegate { TurnPages(t, l, 1); }));
-            m.Items.Add(Item("Obróć w lewo", "", true, delegate { TurnPages(t, l, -1); }));
-            m.Items.Add(Item("Przenieś wyżej", "", first > 0, delegate { MovePages(t, l, first - 1); }));
-            m.Items.Add(Item("Przenieś niżej", "", last < n - 1, delegate { MovePages(t, l, last + 2); }));
-            m.Items.Add(Item("Usuń z dokumentu", "", l.Count < n, delegate { DeletePages(t, l); }));
+            m.Items.Add(Item(L.T("Obróć w prawo"), "", true, delegate { TurnPages(t, l, 1); }));
+            m.Items.Add(Item(L.T("Obróć w lewo"), "", true, delegate { TurnPages(t, l, -1); }));
+            m.Items.Add(Item(L.T("Przenieś wyżej"), "", first > 0, delegate { MovePages(t, l, first - 1); }));
+            m.Items.Add(Item(L.T("Przenieś niżej"), "", last < n - 1, delegate { MovePages(t, l, last + 2); }));
+            m.Items.Add(Item(L.T("Usuń z dokumentu"), "", l.Count < n, delegate { DeletePages(t, l); }));
             m.Items.Add(new Separator());
-            m.Items.Add(Item("Dodaj pustą stronę niżej", "", true, delegate { AddBlank(t, last); }));
-            m.Items.Add(Item("Wstaw niżej strony z pliku PDF…", "", true, delegate { PickInsert(t, last + 1); }));
+            m.Items.Add(Item(L.T("Dodaj pustą stronę niżej"), "", true, delegate { AddBlank(t, last); }));
+            m.Items.Add(Item(L.T("Wstaw niżej strony z pliku PDF…"), "", true, delegate { PickInsert(t, last + 1); }));
             m.Items.Add(new Separator());
-            m.Items.Add(Item("Zapisz " + (l.Count == 1 ? "tę stronę" : "te strony") + " jako nowy plik…", "", true, delegate { Extract(t, l); }));
+            m.Items.Add(Item(l.Count == 1 ? L.T("Zapisz tę stronę jako nowy plik…") : L.T("Zapisz te strony jako nowy plik…"), "", true, delegate { Extract(t, l); }));
         }
 
         void ShowPages(DocTab t, int first, int count)
@@ -695,10 +695,10 @@ namespace CzytnikPDF
 
         async void DeletePages(DocTab t, List<int> l)
         {
-            if (l.Count >= t.Thumbs.Count) { Toast("Dokument musi mieć przynajmniej jedną stronę."); return; }
+            if (l.Count >= t.Thumbs.Count) { Toast(L.T("Dokument musi mieć przynajmniej jedną stronę.")); return; }
             if (!await Edit(t, "usunięcie stron", -1, Need.Assemble, delegate(PdfDoc x) { x.DeletePages(l.ToArray()); })) return;
             ShowPages(t, Math.Min(l[0], t.Thumbs.Count - 1), 1);
-            Toast((l.Count == 1 ? "Usunięto stronę. " : "Usunięto strony: " + l.Count + ". ") + "Ctrl+Z cofa.");
+            Toast(l.Count == 1 ? L.T("Usunięto stronę. Ctrl+Z cofa.") : L.F("Usunięto strony: {0}. Ctrl+Z cofa.", l.Count));
         }
 
         async void AddBlank(DocTab t, int after)
@@ -709,7 +709,7 @@ namespace CzytnikPDF
 
         void PickInsert(DocTab t, int at)
         {
-            OpenFileDialog d = new OpenFileDialog { Filter = "Dokumenty PDF (*.pdf)|*.pdf" };
+            OpenFileDialog d = new OpenFileDialog { Filter = L.T("Dokumenty PDF (*.pdf)|*.pdf") };
             if (d.ShowDialog(W) == true) InsertFile(t, d.FileName, at);
         }
 
@@ -720,27 +720,27 @@ namespace CzytnikPDF
             if (l == null) return;
             using (l.Doc)
             {
-                if (!l.Doc.CanCopy && !l.Doc.CanAssemble) { Toast("Autor tamtego dokumentu zablokował kopiowanie stron."); return; }
+                if (!l.Doc.CanCopy && !l.Doc.CanAssemble) { Toast(L.T("Autor tamtego dokumentu zablokował kopiowanie stron.")); return; }
                 int n = l.Doc.PageCount;
                 if (!await Edit(t, "wstawienie stron", -1, Need.Assemble, delegate(PdfDoc x) { x.InsertFrom(l.Doc, at); })) return;
                 ShowPages(t, at, n);
-                Toast("Wstawiono strony: " + n + ".");
+                Toast(L.F("Wstawiono strony: {0}.", n));
             }
         }
 
         async void Extract(DocTab t, List<int> l)
         {
-            if (!t.Doc.CanCopy && !t.Doc.CanAssemble) { Toast("Autor tego dokumentu zablokował kopiowanie stron."); return; }
+            if (!t.Doc.CanCopy && !t.Doc.CanAssemble) { Toast(L.T("Autor tego dokumentu zablokował kopiowanie stron.")); return; }
             await CommitInline();
-            SaveFileDialog d = new SaveFileDialog { Filter = "Dokument PDF (*.pdf)|*.pdf", FileName = Path.GetFileNameWithoutExtension(t.FilePath) + " – " + PagesName(l) + ".pdf" };
+            SaveFileDialog d = new SaveFileDialog { Filter = L.T("Dokument PDF (*.pdf)|*.pdf"), FileName = Path.GetFileNameWithoutExtension(t.FilePath) + " – " + PagesName(l) + ".pdf" };
             if (d.ShowDialog(W) != true) return;
-            if (FindTab(d.FileName) != null) { Toast("Ten plik jest otwarty. Wybierz inną nazwę."); return; }
+            if (FindTab(d.FileName) != null) { Toast(L.T("Ten plik jest otwarty. Wybierz inną nazwę.")); return; }
             try
             {
                 await Read(t, delegate(PdfDoc x) { x.ExtractPages(l.ToArray(), d.FileName); return 0; });
-                Toast("Zapisano: " + Path.GetFileName(d.FileName));
+                Toast(L.T("Zapisano: ") + Path.GetFileName(d.FileName));
             }
-            catch (Exception ex) { MessageBox.Show(W, "Nie udało się zapisać stron.\n" + ex.Message, App.Name, MessageBoxButton.OK, MessageBoxImage.Warning); }
+            catch (Exception ex) { MessageBox.Show(W, L.T("Nie udało się zapisać stron.\n") + ex.Message, App.Name, MessageBoxButton.OK, MessageBoxImage.Warning); }
         }
 
         // przeciaganie miniatur
@@ -843,7 +843,7 @@ namespace CzytnikPDF
             bool many = n.Field != null ? n.Field.Multiline : n.Obj == null || n.Obj.Own;
             n.Box.AcceptsReturn = many;
             n.Box.TextWrapping = n.Field != null && many ? TextWrapping.Wrap : TextWrapping.NoWrap;
-            System.Windows.Automation.AutomationProperties.SetName(n.Box, n.Field != null ? "Pole formularza " + n.Field.Name : "Tekst na stronie");
+            System.Windows.Automation.AutomationProperties.SetName(n.Box, n.Field != null ? L.T("Pole formularza ") + n.Field.Name : L.T("Tekst na stronie"));
             n.Box.PreviewKeyDown += delegate(object s, KeyEventArgs e)
             {
                 bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
@@ -937,7 +937,7 @@ namespace CzytnikPDF
             {
                 // Sprawdzamy przed zamknieciem pola, zeby wpisany tekst nie przepadl.
                 string miss = n.Obj == null || n.Obj.Own || n.StyleChanged ? n.Style.Missing(text) : null;
-                if (miss != null) { Toast("Czcionka " + n.Style.Font + " nie ma znaku „" + miss + "”. Usuń go albo zmień czcionkę."); return; }
+                if (miss != null) { Toast(L.F("Czcionka {0} nie ma znaku „{1}”. Usuń go albo zmień czcionkę.", n.Style.Font, miss)); return; }
             }
             DropInline();
             if (n.Obj == null)

@@ -71,6 +71,7 @@ namespace CzytnikPDF
             Settings.Folder = Path.Combine(outDir, "ustawienia");
             if (Directory.Exists(Settings.Folder)) Directory.Delete(Settings.Folder, true);
             SpeechReader.Mute = true;
+            Settings.Language = "pl"; // pozostale testy porownuja polskie teksty
             string part = a.Length > 2 ? a[2] : "";
             if (part == "" || part == "silnik") Engine();
             if (part == "" || part == "edycja") Edycja();
@@ -78,6 +79,7 @@ namespace CzytnikPDF
             if (part == "" || part == "okno") Ui(true);
             else if (part == "karty") Ui(false);
             else if (part == "edytor") Edytor();
+            else if (part == "jezyk") Jezyk();
             Console.WriteLine((part == "" ? "" : part + ": ") + (fails == 0 ? "WSZYSTKO OK" : "BLEDOW: " + fails));
             return fails;
         }

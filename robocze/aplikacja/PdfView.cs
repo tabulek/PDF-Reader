@@ -723,7 +723,7 @@ namespace CzytnikPDF
             LinkInfo link = IsMarkup ? null : LinkAt(p);
             int pg, ix;
             Cursor = link != null ? Cursors.Hand : Hit(p, false, out pg, out ix) ? Cursors.IBeam : Cursors.Arrow;
-            string tip = link == null ? null : link.Uri ?? "Przejdź do strony " + (link.Page + 1);
+            string tip = link == null ? null : link.Uri ?? L.T("Przejdź do strony ") + (link.Page + 1);
             if (!Equals(ToolTip, tip)) ToolTip = tip;
         }
 

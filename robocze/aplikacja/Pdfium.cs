@@ -267,8 +267,8 @@ namespace CzytnikPDF
             // Bardzo duze pliki czytamy z dysku na biezaco.
             FileStream fs = new FileStream(path, FileMode.Open, System.IO.FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             stream = fs;
-            if (fs.Length == 0) throw new PdfOpenException("Plik jest pusty.");
-            if (fs.Length > uint.MaxValue) throw new PdfOpenException("Plik jest za duży (ponad 4 GB).");
+            if (fs.Length == 0) throw new PdfOpenException(L.T("Plik jest pusty."));
+            if (fs.Length > uint.MaxValue) throw new PdfOpenException(L.T("Plik jest za duży (ponad 4 GB)."));
             if (fs.Length <= 300L * 1024 * 1024)
             {
                 MemoryStream ms = new MemoryStream((int)fs.Length);
@@ -298,8 +298,8 @@ namespace CzytnikPDF
             {
                 uint err = Native.FPDF_GetLastError();
                 if (err == 4) throw new PdfPasswordException();
-                if (err == 5) throw new PdfOpenException("Plik ma zabezpieczenie, którego ten program nie obsługuje.");
-                throw new PdfOpenException("To nie jest poprawny plik PDF albo plik jest uszkodzony.");
+                if (err == 5) throw new PdfOpenException(L.T("Plik ma zabezpieczenie, którego ten program nie obsługuje."));
+                throw new PdfOpenException(L.T("To nie jest poprawny plik PDF albo plik jest uszkodzony."));
             }
             ReadSizes();
 
@@ -326,7 +326,7 @@ namespace CzytnikPDF
         void ReadSizes()
         {
             int n = Native.FPDF_GetPageCount(doc);
-            if (n <= 0) throw new PdfOpenException("Dokument nie zawiera żadnych stron.");
+            if (n <= 0) throw new PdfOpenException(L.T("Dokument nie zawiera żadnych stron."));
             Size[] sizes = new Size[n];
             for (int i = 0; i < n; i++)
             {
@@ -438,7 +438,7 @@ namespace CzytnikPDF
             bool ok;
             try { ok = Draw(index, bd.Scan0, bd.Stride, w, h, 0, 0, w, h, rot, FlagAnnot | FlagPrint | (gray ? FlagGray : 0)); }
             finally { bmp.UnlockBits(bd); }
-            if (!ok) { bmp.Dispose(); throw new PdfOpenException("Nie udało się przygotować strony " + (index + 1) + " do druku."); }
+            if (!ok) { bmp.Dispose(); throw new PdfOpenException(L.F("Nie udało się przygotować strony {0} do druku.", index + 1)); }
             return bmp;
         }
 

@@ -271,7 +271,7 @@ namespace CzytnikPDF
             int ok = Native.FPDF_SaveAsCopy(d, ref w, flags);
             GC.KeepAlive(w.Block);
             if (fail != null) throw fail;
-            if (ok == 0) throw new EditException("Nie udało się przygotować pliku do zapisu.");
+            if (ok == 0) throw new EditException(L.T("Nie udało się przygotować pliku do zapisu."));
         }
 
         /// Zapis przez plik tymczasowy: oryginal znika dopiero, gdy nowy plik jest kompletny i daje sie otworzyc.
@@ -296,7 +296,7 @@ namespace CzytnikPDF
         static void CheckSaved(string file, string password, int pages)
         {
             using (PdfDoc d = Open(file, password))
-                if (d.PageCount != pages) throw new EditException("Zapisany plik nie przeszedł kontroli. Oryginał pozostał bez zmian.");
+                if (d.PageCount != pages) throw new EditException(L.T("Zapisany plik nie przeszedł kontroli. Oryginał pozostał bez zmian."));
         }
 
         static void Swap(string tmp, string path)
@@ -310,14 +310,14 @@ namespace CzytnikPDF
         IntPtr NeedPage(int index)
         {
             IntPtr p = index < 0 || index >= PageCount ? IntPtr.Zero : GetPage(index);
-            if (p == IntPtr.Zero) throw new EditException("Nie udało się wczytać strony.");
+            if (p == IntPtr.Zero) throw new EditException(L.T("Nie udało się wczytać strony."));
             return p;
         }
 
         /// Zapisuje zmieniona tresc strony i wczytuje ja od nowa.
         void Commit(int index, IntPtr page)
         {
-            if (Native.FPDFPage_GenerateContent(page) == 0) throw new EditException("Nie udało się zapisać zmian na stronie.");
+            if (Native.FPDFPage_GenerateContent(page) == 0) throw new EditException(L.T("Nie udało się zapisać zmian na stronie."));
             Reload(index);
         }
 
@@ -360,7 +360,7 @@ namespace CzytnikPDF
                     if (Inside(a, x, y) || Inside(b, x, y)) continue;
                     bad++;
                 }
-            if (bad > 30) throw new EditException("Zmiana tego elementu naruszyłaby resztę strony, więc została wycofana.");
+            if (bad > 30) throw new EditException(L.T("Zmiana tego elementu naruszyłaby resztę strony, więc została wycofana."));
         }
 
         static Int32Rect Pixels(Box b, double k)
@@ -452,7 +452,7 @@ namespace CzytnikPDF
             byte[] ids = new byte[g.GlyphCount * 2];
             for (int i = 0; i < g.GlyphCount; i++) { ids[2 * i] = (byte)(i >> 8); ids[2 * i + 1] = (byte)i; }
             f = Native.FPDFText_LoadCidType2Font(doc, data, (uint)data.Length, ToUnicode(g), ids, (uint)ids.Length);
-            if (f == IntPtr.Zero) throw new EditException("Nie udało się wczytać czcionki.");
+            if (f == IntPtr.Zero) throw new EditException(L.T("Nie udało się wczytać czcionki."));
             fonts[file] = f;
             return f;
         }
@@ -522,7 +522,7 @@ namespace CzytnikPDF
                 if (lines[i].Trim().Length == 0) continue;
                 IntPtr o = Native.FPDFPageObj_CreateTextObj(doc, font, (float)st.Size);
                 uint[] codes = Codes(st, lines[i]);
-                if (o == IntPtr.Zero || Native.FPDFText_SetCharcodes(o, codes, (UIntPtr)codes.Length) == 0) throw new EditException("Nie udało się wstawić tekstu.");
+                if (o == IntPtr.Zero || Native.FPDFText_SetCharcodes(o, codes, (UIntPtr)codes.Length) == 0) throw new EditException(L.T("Nie udało się wstawić tekstu."));
                 Matrix d = new Matrix(1, 0, 0, -1, 0, st.Baseline + i * st.LineHeight);
                 Native.Mat om = ToMat(d * frame * inv);
                 Native.FPDFPageObj_SetMatrix(o, ref om);
@@ -656,12 +656,12 @@ namespace CzytnikPDF
                     {
                         // Uklad odczytany z pierwszego wiersza: kierunek i polozenie linii bazowej zostaja.
                         double k = new Vector(l.M21, l.M22).Length;
-                        if (k == 0) throw new EditException("Tego tekstu nie da się zmienić.");
+                        if (k == 0) throw new EditException(L.T("Tego tekstu nie da się zmienić."));
                         Matrix f = new Matrix(l.M11 / k, l.M12 / k, -l.M21 / k, -l.M22 / k, 0, 0);
                         Point shift = f.Transform(new Point(0, st.Baseline + line * st.LineHeight));
                         f.OffsetX = l.OffsetX - shift.X; f.OffsetY = l.OffsetY - shift.Y;
                         string miss = st.Missing(text);
-                        if (miss != null) throw new EditException("Czcionka " + st.Font + " nie ma znaku „" + miss + "”.");
+                        if (miss != null) throw new EditException(L.F("Czcionka {0} nie ma znaku „{1}”.", st.Font, miss));
                         area = PutText(o.Page, page, st, text, f);
                     }
                     foreach (IntPtr x in objs) Remove(page, x);
@@ -761,7 +761,7 @@ namespace CzytnikPDF
                 IntPtr page = NeedPage(index);
                 Matrix d = new Matrix(w, 0, 0, -h, 0, h) * Frame(at, viewRot) * Inv(PageMatrix(page, index));
                 IntPtr o = NewImage(img);
-                if (o == IntPtr.Zero) throw new EditException("Nie udało się wstawić obrazu.");
+                if (o == IntPtr.Zero) throw new EditException(L.T("Nie udało się wstawić obrazu."));
                 Native.FPDFPageObj_Transform(o, d.M11, d.M12, d.M21, d.M22, d.OffsetX, d.OffsetY);
                 Native.FPDFPage_InsertObject(page, o);
                 Commit(index, page);
@@ -809,7 +809,7 @@ namespace CzytnikPDF
                 IntPtr page = NeedPage(index);
                 Matrix inv = Inv(PageMatrix(page, index));
                 IntPtr a = Native.FPDFPage_CreateAnnot(page, subtype);
-                if (a == IntPtr.Zero) throw new EditException("Nie udało się dodać zaznaczenia.");
+                if (a == IntPtr.Zero) throw new EditException(L.T("Nie udało się dodać zaznaczenia."));
                 try
                 {
                     Native.FPDFAnnot_SetColor(a, 0, c.R, c.G, c.B, 255);
@@ -1019,7 +1019,7 @@ namespace CzytnikPDF
             foreach (int i in o.Index)
             {
                 IntPtr h = Native.FPDFPage_GetObject(page, i);
-                if (h == IntPtr.Zero) throw new EditException("Ten element już nie istnieje. Wskaż go ponownie.");
+                if (h == IntPtr.Zero) throw new EditException(L.T("Ten element już nie istnieje. Wskaż go ponownie."));
                 l.Add(h);
             }
             return l;
@@ -1027,7 +1027,7 @@ namespace CzytnikPDF
 
         static void Remove(IntPtr page, IntPtr obj)
         {
-            if (Native.FPDFPage_RemoveObject(page, obj) == 0) throw new EditException("Nie udało się usunąć elementu.");
+            if (Native.FPDFPage_RemoveObject(page, obj) == 0) throw new EditException(L.T("Nie udało się usunąć elementu."));
             Native.FPDFPageObj_Destroy(obj);
         }
 
@@ -1037,7 +1037,7 @@ namespace CzytnikPDF
             {
                 if (o.Annot)
                 {
-                    if (Native.FPDFPage_RemoveAnnot(NeedPage(o.Page), o.Index[0]) == 0) throw new EditException("Nie udało się usunąć elementu.");
+                    if (Native.FPDFPage_RemoveAnnot(NeedPage(o.Page), o.Index[0]) == 0) throw new EditException(L.T("Nie udało się usunąć elementu."));
                     Reload(o.Page);
                     return;
                 }
@@ -1090,7 +1090,7 @@ namespace CzytnikPDF
 
         public void DeletePages(int[] list)
         {
-            if (list.Length >= PageCount) throw new EditException("Dokument musi mieć przynajmniej jedną stronę.");
+            if (list.Length >= PageCount) throw new EditException(L.T("Dokument musi mieć przynajmniej jedną stronę."));
             int[] l = (int[])list.Clone(); Array.Sort(l);
             Structure(delegate { for (int i = l.Length - 1; i >= 0; i--) Native.FPDFPage_Delete(doc, l[i]); });
         }
@@ -1118,7 +1118,7 @@ namespace CzytnikPDF
         public void MovePages(int[] list, int before)
         {
             int[] l = (int[])list.Clone(); Array.Sort(l);
-            Structure(delegate { if (Native.FPDF_MovePages(doc, l, (uint)l.Length, MoveTarget(l, before)) == 0) throw new EditException("Nie udało się przenieść stron."); });
+            Structure(delegate { if (Native.FPDF_MovePages(doc, l, (uint)l.Length, MoveTarget(l, before)) == 0) throw new EditException(L.T("Nie udało się przenieść stron.")); });
         }
 
         public void InsertBlank(int at, Size size)
@@ -1126,7 +1126,7 @@ namespace CzytnikPDF
             Structure(delegate
             {
                 IntPtr p = Native.FPDFPage_New(doc, at, size.Width, size.Height);
-                if (p == IntPtr.Zero) throw new EditException("Nie udało się dodać strony.");
+                if (p == IntPtr.Zero) throw new EditException(L.T("Nie udało się dodać strony."));
                 Native.FPDFPage_GenerateContent(p);
                 Native.FPDF_ClosePage(p);
             });
@@ -1134,7 +1134,7 @@ namespace CzytnikPDF
 
         public void InsertFrom(PdfDoc other, int at)
         {
-            Structure(delegate { if (Native.FPDF_ImportPagesByIndex(doc, other.doc, null, 0, at) == 0) throw new EditException("Nie udało się wstawić stron z tego pliku."); });
+            Structure(delegate { if (Native.FPDF_ImportPagesByIndex(doc, other.doc, null, 0, at) == 0) throw new EditException(L.T("Nie udało się wstawić stron z tego pliku.")); });
         }
 
         public void ExtractPages(int[] list, string path)
@@ -1147,7 +1147,7 @@ namespace CzytnikPDF
                     IntPtr n = Native.FPDF_CreateNewDocument();
                     try
                     {
-                        if (Native.FPDF_ImportPagesByIndex(n, doc, list, (uint)list.Length, 0) == 0) throw new EditException("Nie udało się skopiować stron.");
+                        if (Native.FPDF_ImportPagesByIndex(n, doc, list, (uint)list.Length, 0) == 0) throw new EditException(L.T("Nie udało się skopiować stron."));
                         using (FileStream f = File.Create(tmp)) Write(n, f, SaveFull);
                     }
                     finally { Native.FPDF_CloseDocument(n); }
@@ -1205,7 +1205,7 @@ namespace CzytnikPDF
             {
                 IntPtr page = NeedPage(index);
                 IntPtr a = Native.FPDFPage_GetAnnot(page, f.Index);
-                if (a == IntPtr.Zero) throw new EditException("Nie ma już tego pola.");
+                if (a == IntPtr.Zero) throw new EditException(L.T("Nie ma już tego pola."));
                 try
                 {
                     if (f.Type == FieldInfo.CheckBox || f.Type == FieldInfo.Radio)
@@ -1217,13 +1217,13 @@ namespace CzytnikPDF
                     }
                     else
                     {
-                        if (Native.FORM_SetFocusedAnnot(form, a) == 0) throw new EditException("Nie udało się wypełnić tego pola.");
+                        if (Native.FORM_SetFocusedAnnot(form, a) == 0) throw new EditException(L.T("Nie udało się wypełnić tego pola."));
                         if (f.Type == FieldInfo.TextField)
                         {
                             Native.FORM_SelectAllText(form, page);
                             Native.FORM_ReplaceSelection(form, page, text);
                         }
-                        else if (Native.FORM_SetIndexSelected(form, page, option, 1) == 0) throw new EditException("Nie udało się wybrać tej pozycji.");
+                        else if (Native.FORM_SetIndexSelected(form, page, option, 1) == 0) throw new EditException(L.T("Nie udało się wybrać tej pozycji."));
                     }
                     Native.FORM_ForceToKillFocus(form);
                 }

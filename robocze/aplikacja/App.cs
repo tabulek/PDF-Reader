@@ -17,18 +17,18 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Czytnik PDF")]
-[assembly: AssemblyProduct("Czytnik PDF")]
-[assembly: AssemblyDescription("Czytnik PDF")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyTitle("PDF Reader")]
+[assembly: AssemblyProduct("PDF Reader")]
+[assembly: AssemblyDescription("PDF Reader")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 namespace CzytnikPDF
 {
     static class App
     {
-        public const string Name = "Czytnik PDF";
+        public const string Name = "PDF Reader";
         public const string AppId = "CzytnikPDF.App";
 
         [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int pid);
@@ -53,7 +53,7 @@ namespace CzytnikPDF
                 app.DispatcherUnhandledException += delegate(object s, DispatcherUnhandledExceptionEventArgs e)
                 {
                     e.Handled = true;
-                    MessageBox.Show(w.W, "Coś poszło nie tak:\n" + e.Exception.Message, Name, MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(w.W, L.T("Coś poszło nie tak:\n") + e.Exception.Message, Name, MessageBoxButton.OK, MessageBoxImage.Error);
                 };
                 if (first) Listen(pipe, delegate(string line) { app.Dispatcher.BeginInvoke(new Action(delegate { w.Activate(); w.Execute(DecodeArgs(line)); })); });
                 w.W.Show();
@@ -70,6 +70,7 @@ namespace CzytnikPDF
             Application app = new Application();
             app.ShutdownMode = ShutdownMode.OnMainWindowClose;
             Settings.Load();
+            L.Apply(L.Default());
             ApplyTheme();
             app.Resources.MergedDictionaries.Add((ResourceDictionary)LoadXaml("Theme.xaml"));
             FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
@@ -136,7 +137,8 @@ namespace CzytnikPDF
 
         public static object LoadXaml(string name)
         {
-            using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) return XamlReader.Load(s);
+            using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
+            using (StreamReader r = new StreamReader(s, Encoding.UTF8)) return XamlReader.Parse(L.Xaml(r.ReadToEnd()));
         }
 
         public static void ApplyTheme()
@@ -203,15 +205,15 @@ namespace CzytnikPDF
         public static string AskPassword(Window owner, string file, bool wrong)
         {
             StackPanel p = new StackPanel { Margin = new Thickness(22, 18, 22, 18), Width = 340 };
-            p.Children.Add(Label((wrong ? "Hasło jest nieprawidłowe. Spróbuj ponownie.\n" : "Ten plik jest chroniony hasłem.\n") + file, "Fg"));
+            p.Children.Add(Label((wrong ? L.T("Hasło jest nieprawidłowe. Spróbuj ponownie.\n") : L.T("Ten plik jest chroniony hasłem.\n")) + file, "Fg"));
             PasswordBox box = new PasswordBox { Margin = new Thickness(0, 14, 0, 18) };
             p.Children.Add(box);
             StackPanel row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-            Button ok = new Button { Content = "Otwórz", IsDefault = true, MinWidth = 90, Style = (Style)Application.Current.FindResource("Primary") };
+            Button ok = new Button { Content = L.T("Otwórz"), IsDefault = true, MinWidth = 90, Style = (Style)Application.Current.FindResource("Primary") };
             row.Children.Add(ok);
-            row.Children.Add(new Button { Content = "Anuluj", IsCancel = true, MinWidth = 90, Margin = new Thickness(8, 0, 0, 0) });
+            row.Children.Add(new Button { Content = L.T("Anuluj"), IsCancel = true, MinWidth = 90, Margin = new Thickness(8, 0, 0, 0) });
             p.Children.Add(row);
-            Window w = Dialog(owner, "Podaj hasło", p);
+            Window w = Dialog(owner, L.T("Podaj hasło"), p);
             ok.Click += delegate { w.DialogResult = true; };
             w.Loaded += delegate { box.Focus(); };
             return w.ShowDialog() == true ? box.Password : null;
@@ -233,7 +235,7 @@ namespace CzytnikPDF
                 i++;
             }
             g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            Button ok = new Button { Content = "Zamknij", IsDefault = true, IsCancel = true, MinWidth = 90, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
+            Button ok = new Button { Content = L.T("Zamknij"), IsDefault = true, IsCancel = true, MinWidth = 90, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
             Grid.SetRow(ok, i); Grid.SetColumnSpan(ok, 2);
             g.Children.Add(ok);
             Dialog(owner, title, g).ShowDialog();
@@ -256,6 +258,8 @@ namespace CzytnikPDF
         public static string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CzytnikPDF");
         public static List<RecentFile> Recent = new List<RecentFile>();
         public static string Theme = "system", Voice = "", LastFolder = "";
+        /// "pl", "en" albo "" (jeszcze nie wybrany, patrz L.Default).
+        public static string Language = "";
         public static int Rate;
         public static bool Night, Side = true, Maximized;
         public static double Width = 1180, Height = 860;
@@ -276,6 +280,7 @@ namespace CzytnikPDF
                 switch (k)
                 {
                     case "motyw": Theme = v; break;
+                    case "jezyk": Language = v; break;
                     case "glos": Voice = v; break;
                     case "folder": LastFolder = v; break;
                     case "tempo": Rate = Math.Max(-10, Math.Min(10, (int)d)); break;
@@ -305,6 +310,7 @@ namespace CzytnikPDF
                 CultureInfo c = CultureInfo.InvariantCulture;
                 List<string> l = new List<string>();
                 l.Add("motyw=" + Theme);
+                l.Add("jezyk=" + Language);
                 l.Add("glos=" + Voice);
                 l.Add("folder=" + LastFolder);
                 l.Add("tempo=" + Rate);
