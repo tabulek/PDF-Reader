@@ -1,5 +1,7 @@
 # PDF Reader
 
+[![Licznik wejść](https://hits.sh/github.com/tabulek/PDF-Reader.svg?label=wej%C5%9Bcia%20%2F%20visits&color=0A5EA8)](https://hits.sh/github.com/tabulek/PDF-Reader/)
+
 [English below](#english)
 
 Czytnik i edytor PDF dla Windows. Program do czytania, poprawiania i drukowania plików PDF w Windows 10 i 11 (64-bit), po polsku i angielsku. Nie wymaga konta, internetu ani hasła administratora.
