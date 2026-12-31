@@ -1,6 +1,6 @@
 # PDF Reader
 
-[![Licznik wejść](https://hits.sh/github.com/tabulek/PDF-Reader.svg?label=wej%C5%9Bcia%20%2F%20visits&color=0A5EA8)](https://hits.sh/github.com/tabulek/PDF-Reader/)
+[![Licznik wejść](https://hits.sh/github.com/tabulek/PDF-Reader.svg?label=wej%C5%9Bcia%20%2F%20visits&color=0A5EA8)](https://hits.sh/github.com/tabulek/PDF-Reader/) [![Licznik pobrań](https://img.shields.io/github/downloads/tabulek/PDF-Reader/total?label=pobrania%20%2F%20downloads&color=0A5EA8)](https://github.com/tabulek/PDF-Reader/releases)
 
 [English below](#english)
 
